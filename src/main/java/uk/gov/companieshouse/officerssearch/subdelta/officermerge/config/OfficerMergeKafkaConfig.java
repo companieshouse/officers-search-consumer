@@ -58,6 +58,7 @@ public class OfficerMergeKafkaConfig {
         factory.setConsumerFactory(consumerFactory);
         factory.setConcurrency(concurrency);
         factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.RECORD);
+        factory.getContainerProperties().setObservationEnabled(true);
         return factory;
     }
 
@@ -86,7 +87,9 @@ public class OfficerMergeKafkaConfig {
     @Bean
     public KafkaTemplate<String, Object> officerMergeKafkaTemplate(
             @Qualifier("officerMergeProducerFactory") ProducerFactory<String, Object> producerFactory) {
-        return new KafkaTemplate<>(producerFactory);
+        KafkaTemplate<String, Object> template = new KafkaTemplate<>(producerFactory);
+        template.setObservationEnabled(true);
+        return template;
     }
 
     @Bean
