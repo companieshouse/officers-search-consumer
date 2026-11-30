@@ -6,7 +6,7 @@
     <parent>
         <groupId>uk.gov.companieshouse</groupId>
         <artifactId>companies-house-parent</artifactId>
-        <version>2.1.14</version>
+        <version>3.0.0</version>
         <relativePath/>
     </parent>
 
@@ -32,7 +32,9 @@
         <maven.compiler.target>${java.version}</maven.compiler.target>
 
         <!-- Spring Boot Dependencies -->
-        <spring.boot.version>4.1.1</spring.boot.version>
+        <spring.boot.version>4.2.0</spring.boot.version>
+        <jetty.version>12.1.12</jetty.version>
+        <snappy-java.version>1.1.10.12</snappy-java.version>
 
         <!-- Build Dependencies -->
         <maven-surefire-plugin.version>3.5.5</maven-surefire-plugin.version>
@@ -43,16 +45,17 @@
         <skip.integration.tests>false</skip.integration.tests>
 
         <!-- Internal Dependencies -->
-        <ch-boms.version>0.1.24</ch-boms.version>
+        <ch-boms.version>0.1.42</ch-boms.version>
         <private-api-sdk-java.version>7.2.22</private-api-sdk-java.version>
 
         <!-- Testing Dependencies -->
         <test-containers.version>1.21.4</test-containers.version>
-        <mockito-core.version>5.18.0</mockito-core.version>
-        <mockito-junit-jupiter.version>5.18.0</mockito-junit-jupiter.version>
 
         <!-- Docker Registry -->
         <jib-maven-plugin.server>416670754337.dkr.ecr.eu-west-2.amazonaws.com</jib-maven-plugin.server>
+
+        <!-- Sonar config -->
+        <sonar.token>${CODE_ANALYSIS_TOKEN}</sonar.token>
 
         <!-- Sonar Exclusions -->
         <sonar.exclusions>
@@ -67,28 +70,41 @@
             <!-- Import CH BOM first so CH-approved versions (CVE overrides) take precedence -->
             <dependency>
                 <groupId>uk.gov.companieshouse</groupId>
-                <artifactId>ch-core-bom</artifactId>
-                <version>${ch-boms.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
-            </dependency>
-
-            <!-- Import CH BOM first so CH-approved versions (CVE overrides) take precedence -->
-            <dependency>
-                <groupId>uk.gov.companieshouse</groupId>
                 <artifactId>ch-dependency-bom</artifactId>
                 <version>${ch-boms.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
 
-            <!-- Optionally import test BOM for managed test dependency versions -->
             <dependency>
                 <groupId>uk.gov.companieshouse</groupId>
                 <artifactId>ch-test-bom</artifactId>
                 <version>${ch-boms.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+
+            <!-- Jetty 12.1.13+ imports org.apache.directory.api:api-parent, which is not
+                 available from CH Artifactory. Remove once that group is proxied. -->
+            <dependency>
+                <groupId>org.eclipse.jetty</groupId>
+                <artifactId>jetty-bom</artifactId>
+                <version>${jetty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.eclipse.jetty.ee11</groupId>
+                <artifactId>jetty-ee11-bom</artifactId>
+                <version>${jetty.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <dependency>
+                <groupId>org.xerial.snappy</groupId>
+                <artifactId>snappy-java</artifactId>
+                <version>${snappy-java.version}</version>
             </dependency>
 
             <dependency>
@@ -150,8 +166,6 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aspectj</artifactId>
-            <version>${spring.boot.version}</version>
-            <scope>compile</scope>
         </dependency>
 
         <dependency>
@@ -197,14 +211,12 @@
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-junit-jupiter</artifactId>
-            <version>${mockito-junit-jupiter.version}</version>
             <scope>test</scope>
         </dependency>
 
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>${mockito-core.version}</version>
             <scope>test</scope>
         </dependency>
 
